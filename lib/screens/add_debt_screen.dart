@@ -151,7 +151,10 @@ class _AddDebtScreenState extends State<AddDebtScreen> {
       debtorName: _debtorNameController.text,
       description: _selectedPersonalDebtType,
       debtAmount: amount,
-      notes: _notesController.text.isNotEmpty ? _notesController.text : null,
+      //notes: _notesController.text.isNotEmpty ? _notesController.text : null,
+      notes: _notesController.text.trim().isNotEmpty
+          ? _notesController.text
+          : (_isEditMode ? '' : null),
       isFlexibleDueDate: _isFlexible,
       dueYear: _isFlexible ? null : _selectedYear,
       dueMonth: _isFlexible ? null : _selectedMonth,
@@ -400,12 +403,23 @@ class _AddDebtScreenState extends State<AddDebtScreen> {
 
 
 
+  // @override
+  // void dispose() {
+  //   _debtAmountController.dispose();
+  //   _notesController.dispose();
+  //   _debtorNameController.dispose();
+  //   _counterpartyIdController.dispose();
+  //   super.dispose();
+  // }
+
+
   @override
   void dispose() {
     _debtAmountController.dispose();
     _notesController.dispose();
     _debtorNameController.dispose();
     _counterpartyIdController.dispose();
+    _installmentController.dispose();
     super.dispose();
   }
 
@@ -457,13 +471,56 @@ class _AddDebtScreenState extends State<AddDebtScreen> {
                 ],
 
                 // "Şəxsin adı" xanasını yalnız "Fərdi" borc növü seçiləndə göstəririk
-                if (_creationType == DebtCreationType.personal) ...[
+                // if (_creationType == DebtCreationType.personal) ...[
+                //   TextFormField(
+                //     controller: _debtorNameController,
+                //     decoration: _inputDecoration('Şəxsin adı'),
+                //     validator: (value) {
+                //       if (_creationType == DebtCreationType.personal && (value == null || value.isEmpty)) {
+                //         return 'Bu xana boş buraxıla bilməz';
+                //       }
+                //       return null;
+                //     },
+                //   ),
+                //   const SizedBox(height: 16),
+                // ],
+                //
+                // _buildDebtTypeDropdown(),
+                // const SizedBox(height: 16),
+                //
+                //
+                //
+                // // "Şəxsin adı" xanası Fərdi və Təkrarlanan üçün göstərilir
+                // if (_creationType != DebtCreationType.shared) ...[
+                //   TextFormField(
+                //     controller: _debtorNameController,
+                //     decoration: _inputDecoration('Şəxsin adı'),
+                //     validator: (value) {
+                //       if (_creationType != DebtCreationType.shared &&
+                //           (value == null || value.trim().isEmpty)) {
+                //         return 'Bu xana boş buraxıla bilməz';
+                //       }
+                //       return null;
+                //     },
+                //   ),
+                //   const SizedBox(height: 16),
+                // ],
+
+
+                // Qarşılıqlı borc seçiləndə Borc ID-si sahəsi görünür
+                if (_creationType == DebtCreationType.shared) ...[
                   TextFormField(
-                    controller: _debtorNameController,
-                    decoration: _inputDecoration('Şəxsin adı'),
+                    controller: _counterpartyIdController,
+                    decoration: _inputDecoration('Qarşı tərəfin Borc ID-si'),
                     validator: (value) {
-                      if (_creationType == DebtCreationType.personal && (value == null || value.isEmpty)) {
-                        return 'Bu xana boş buraxıla bilməz';
+                      if (_creationType == DebtCreationType.shared) {
+                        final trimmed = value?.trim() ?? '';
+                        if (trimmed.isEmpty) {
+                          return 'Borc ID-si boş buraxıla bilməz';
+                        }
+                        if (_myDebtId != null && trimmed == _myDebtId) {
+                          return 'Öz ID-nizi daxil edə bilməzsiniz';
+                        }
                       }
                       return null;
                     },
@@ -471,31 +528,7 @@ class _AddDebtScreenState extends State<AddDebtScreen> {
                   const SizedBox(height: 16),
                 ],
 
-                _buildDebtTypeDropdown(),
-                const SizedBox(height: 16),
-
-                // ID sahəsi yalnız Shared olanda görünür
-               //  if (_creationType == DebtCreationType.shared) ...[
-               // //   if (_creationType != DebtCreationType.shared && (value == null || value.isEmpty)) {
-               //    TextFormField(
-               //      controller: _counterpartyIdController,
-               //      decoration: _inputDecoration('Qarşı tərəfin Borc ID-si'),
-               //      validator: (value) {
-               //        if (_creationType == DebtCreationType.shared) {
-               //          if (value == null || value.isEmpty) {
-               //            return 'Borc ID-si boş buraxıla bilməz';
-               //          }
-               //          if (value == _myDebtId) {
-               //            return 'Öz ID-nizi daxil edə bilməzsiniz';
-               //          }
-               //        }
-               //        return null;
-               //      },
-               //    ),
-               //    const SizedBox(height: 16),
-               //  ],
-
-                // "Şəxsin adı" xanası Fərdi və Təkrarlanan üçün göstərilir
+                // "Şəxsin adı" sahəsi yalnız Fərdi və Təkrarlanan borc üçün bir dəfə göstərilir
                 if (_creationType != DebtCreationType.shared) ...[
                   TextFormField(
                     controller: _debtorNameController,
@@ -510,6 +543,9 @@ class _AddDebtScreenState extends State<AddDebtScreen> {
                   ),
                   const SizedBox(height: 16),
                 ],
+
+                _buildDebtTypeDropdown(),
+                const SizedBox(height: 16),
 
                 TextFormField(
                   controller: _debtAmountController,
