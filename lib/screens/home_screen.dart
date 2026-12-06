@@ -28,6 +28,12 @@ import 'package:borc_defteri/models/recurring_debt.dart';
 import 'package:borc_defteri/services/recurring_debt_service.dart';
 import 'package:borc_defteri/screens/recurring_debt_details_screen.dart';
 
+import 'dart:convert';
+import 'package:http/http.dart' as http;
+import 'package:borc_defteri/services/api_service.dart';
+import 'package:borc_defteri/screens/force_update_screen.dart';
+
+const int appBuildNumber = 41;
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key, this.title = 'Borc Dəftəri'});
 
@@ -204,6 +210,7 @@ class _HomeScreenState extends State<HomeScreen> {
     if (!signedIn && mounted) {
       Navigator.pushReplacement(context, MaterialPageRoute(builder: (context) => const LoginPage()));
     } else {
+      _checkForceUpdate();
       final userDebtId = await _authService.getUserDebtId();
       if (mounted) {
         setState(() {
@@ -966,5 +973,28 @@ Widget _buildRecurringDebtCard(UnifiedDebtItem item) {
         ),
       ),
     );
+  }
+
+
+  Future<void> _checkForceUpdate() async {
+    try {
+      final token = await _authService.getJwtToken();
+      final response = await http.get(
+        Uri.parse('${ApiService.baseUrl}/api/app/min-version'),
+        headers: {'Authorization': 'Bearer $token'},
+      ).timeout(const Duration(seconds: 5));
+
+      if (response.statusCode != 200) return;
+
+      final minVersion = jsonDecode(response.body)['minVersion'] as int;
+      if (minVersion > appBuildNumber && mounted) {
+        Navigator.of(context, rootNavigator: true).pushAndRemoveUntil(
+          MaterialPageRoute(builder: (_) => const ForceUpdateScreen()),
+              (route) => false,
+        );
+      }
+    } catch (e) {
+      debugPrint('Versiya yoxlama xətası: $e'); // istifadəçi davam edir
+    }
   }
 }

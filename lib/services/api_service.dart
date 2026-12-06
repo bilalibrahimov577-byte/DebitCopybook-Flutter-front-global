@@ -20,6 +20,7 @@ class ApiService {
   static String get _baseUrl {
     return kDebugMode ? _testBaseUrl : _productionBaseUrl;
   }
+  static String get baseUrl => _baseUrl;
   // ------------------------------------
 
 
