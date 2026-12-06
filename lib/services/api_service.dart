@@ -10,11 +10,10 @@ import 'package:borc_defteri/screens/login_page.dart';
 class ApiService {
   // --- BÜTÜN DƏYİŞİKLİK BURADADIR ---
 
-  // 1. Production (əsas) servisinizin URL-i
-  static const String _productionBaseUrl = "https://debitcopybook-backend-global-test1.onrender.com";
-      //"https://debitcopybook-backend-global-c9pw.onrender.com";
-  // 2. Yeni yaratdığınız test servisinizin URL-i
-  static const String _testBaseUrl = "https://debitcopybook-backend-global-test1.onrender.com";
+  static const String _productionBaseUrl = "https://borc.malbazari.org";
+  static const String _testBaseUrl = "https://borc.malbazari.org";
+
+
 
   // 3. Tətbiq debug rejimdədirsə test URL-ni, deyilsə production URL-ni avtomatik seç
   static String get _baseUrl {
