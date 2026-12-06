@@ -87,8 +87,16 @@ class _DebtDetailsScreenState extends State<DebtDetailsScreen> {
       builder: (context) {
         return StatefulBuilder(builder: (context, setDialogState) {
           return AlertDialog(
+            // title: Text(isPersonal
+            //     ? (isPayment ? 'Ödəniş Et' : 'Məbləği Artır')
+            //     : (isPayment
+            //     ? 'Ödəniş Təklif Et'
+            //     : 'Məbləği Artırmaq üçün Təklif')),
+
             title: Text(isPersonal
-                ? (isPayment ? 'Ödəniş Et' : 'Məbləği Artır')
+                ? (isPayment
+                ? 'Ödəniş Et'
+                : ((_currentItem.data as Debt).isPaid ? 'Yenidən Borc Ver' : 'Məbləği Artır'))
                 : (isPayment
                 ? 'Ödəniş Təklif Et'
                 : 'Məbləği Artırmaq üçün Təklif')),
@@ -474,6 +482,7 @@ class _DebtDetailsScreenState extends State<DebtDetailsScreen> {
   Widget build(BuildContext context) {
     final isPersonal = _currentItem.type == DebtType.personal;
     final debtData = _currentItem.data;
+    final bool isPaid = isPersonal && (debtData as Debt).isPaid;
 
     String displayName = "Yüklənir...";
     double debtAmount = 0.0;
@@ -564,7 +573,8 @@ class _DebtDetailsScreenState extends State<DebtDetailsScreen> {
 
             _buildInfoSection(isPersonal, debtData),
 
-            _buildActionButtons(isPersonal),
+           // _buildActionButtons(isPersonal),
+            _buildActionButtons(isPersonal, isPaid),
 
             const Padding(
               padding: EdgeInsets.fromLTRB(16.0, 16.0, 16.0, 8.0),
@@ -589,11 +599,17 @@ class _DebtDetailsScreenState extends State<DebtDetailsScreen> {
     String? notes;
     String? createdAtStr;
     String dueDateString = "Müddətsiz / İmkan olanda";
+    String? paidAtStr;
 
     // Orijinal kodun məntiqi
     if (isPersonal) {
       final debt = debtData as Debt;
       notes = debt.notes;
+
+      if (debt.isPaid && debt.paidAt != null) {
+        final dt = DateTime.tryParse(debt.paidAt!);
+        paidAtStr = dt != null ? DateFormat('dd.MM.yyyy HH:mm').format(dt) : debt.paidAt;
+      }
 
       if (debt.createdAt is DateTime) {
         createdAtStr = DateFormat('dd.MM.yyyy HH:mm').format(debt.createdAt as DateTime);
@@ -651,6 +667,16 @@ class _DebtDetailsScreenState extends State<DebtDetailsScreen> {
                   subtitle: Text(createdAtStr),
                 ),
 
+
+              if (paidAtStr != null)
+                ListTile(
+                  dense: true,
+                  leading: const Icon(Icons.check_circle, color: Colors.green),
+                  title: const Text("Tam ödənilib",
+                      style: TextStyle(fontWeight: FontWeight.bold)),
+                  subtitle: Text(paidAtStr),
+                ),
+
               ListTile(
                 dense: true,
                 leading: const Icon(Icons.event_busy, color: Colors.redAccent),
@@ -682,16 +708,28 @@ class _DebtDetailsScreenState extends State<DebtDetailsScreen> {
       child: Card(
         elevation: 4,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-        color: isPersonal ? const Color(0xFF6A1B9A) : Colors.blue.shade700,
+      //  color: isPersonal ? const Color(0xFF6A1B9A) : Colors.blue.shade700,
+        color: (isPersonal && (debtData as Debt).isPaid)
+            ? Colors.grey.shade600
+            : (isPersonal ? const Color(0xFF6A1B9A) : Colors.blue.shade700),
         child: Padding(
           padding: const EdgeInsets.symmetric(vertical: 24.0, horizontal: 16.0),
           child: Column(
             children: [
+              // Text(
+              //               //     isPersonal
+              //               //         ? 'Qalıq Borc (Şəxsi)'
+              //               //         : 'Qalıq Borc (Qarşılıqlı)',
+              //               //     style: const TextStyle(color: Colors.white70, fontSize: 16)),
+
               Text(
                   isPersonal
-                      ? 'Qalıq Borc (Şəxsi)'
+                      ? ((debtData as Debt).isPaid ? 'Borc tam ödənilib' : 'Qalıq Borc (Şəxsi)')
                       : 'Qalıq Borc (Qarşılıqlı)',
                   style: const TextStyle(color: Colors.white70, fontSize: 16)),
+
+
+
               const SizedBox(height: 8),
               Text('${amount.toStringAsFixed(2)} ₼',
                   style: const TextStyle(
@@ -711,7 +749,29 @@ class _DebtDetailsScreenState extends State<DebtDetailsScreen> {
     );
   }
 
-  Widget _buildActionButtons(bool isPersonal) {
+ // Widget _buildActionButtons(bool isPersonal) {
+  Widget _buildActionButtons(bool isPersonal, bool isPaid) {
+    if (isPaid) {
+      return Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
+        child: SizedBox(
+          width: double.infinity,
+          child: ElevatedButton.icon(
+            onPressed: _isProcessing
+                ? null
+                : () => _showAmountDialog(isPayment: false, isPersonal: true),
+            icon: const Icon(Icons.replay),
+            label: const Text('Yenidən borc ver'),
+            style: ElevatedButton.styleFrom(
+                foregroundColor: Colors.white,
+                backgroundColor: Colors.orange,
+                padding: const EdgeInsets.symmetric(vertical: 16),
+                shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(8))),
+          ),
+        ),
+      );
+    }
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
       child: Row(children: [

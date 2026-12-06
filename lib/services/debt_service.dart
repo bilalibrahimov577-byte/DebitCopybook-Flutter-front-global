@@ -30,14 +30,19 @@ class DebtService {
   }
 
   // Bütün borcları gətirir
+  // Future<List<Debt>> getAllDebts(BuildContext context) async {
+  //   return _fetchDebtList(context, _endpoint);
+  // }
+
   Future<List<Debt>> getAllDebts(BuildContext context) async {
-    return _fetchDebtList(context, _endpoint);
+    return _fetchDebtList(context, '$_endpoint?includePaid=true');
   }
 
   // Ada görə axtarış edir
   Future<List<Debt>> searchDebtsByName(BuildContext context, String name) async {
     if (name.isEmpty) return getAllDebts(context);
-    return _fetchDebtList(context, '$_endpoint/search?name=$name');
+   // return _fetchDebtList(context, '$_endpoint/search?name=$name');
+    return _fetchDebtList(context, '$_endpoint/search?name=$name&includePaid=true');
   }
 
   // İl və aya görə filtrləyir
@@ -122,7 +127,8 @@ class DebtService {
 
   Future<Map<String, dynamic>> makePayment(BuildContext context, int id, double amount) async {
     try {
-      final response = await ApiService.post(context, '$_endpoint/$id/payments', body: {'amount': amount});
+     // final response = await ApiService.post(context, '$_endpoint/$id/payments', body: {'amount': amount});
+      final response = await ApiService.post(context, '$_endpoint/$id/payments?keepPaid=true', body: {'amount': amount});
       if (response.statusCode == 200) {
         return {'success': true, 'message': 'Ödəniş uğurla qəbul edildi!'};
       } else {

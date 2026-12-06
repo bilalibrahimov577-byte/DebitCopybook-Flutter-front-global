@@ -256,6 +256,7 @@ class _HomeScreenState extends State<HomeScreen> {
 
 // 0: gecikmiş, 1: bu gün ödənməli, 2: qalanlar, 3: tamamlanmış
   int _rank(UnifiedDebtItem item) {
+    if (item.type == DebtType.personal && (item.data as Debt).isPaid) return 3;
     if (item.type != DebtType.recurring) return 2;
     final r = item.data as RecurringDebt;
     if (r.isOverdue) return 0;
@@ -604,6 +605,39 @@ class _HomeScreenState extends State<HomeScreen> {
     return '${hasQepik ? value.toStringAsFixed(2) : value.toStringAsFixed(0)}₼';
   }
 
+  String _formatPaidDate(String? s) {
+    final dt = s == null ? null : DateTime.tryParse(s);
+    return dt == null ? '' : DateFormat('dd.MM.yyyy').format(dt);
+  }
+
+  void _confirmDeletePaidDebt(Debt debt) {
+    showDialog(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Silməni təsdiqlə'),
+        content: Text('"${debt.debtorName}" adı və bütün tarixçəsi silinəcək. Əminsinizmi?'),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Ləğv Et')),
+          TextButton(
+            style: TextButton.styleFrom(foregroundColor: Colors.red),
+            onPressed: () async {
+              Navigator.pop(ctx);
+              final ok = await _debtService.deleteDebt(context, debt.id);
+              if (!mounted) return;
+              if (ok) {
+                _loadDebts();
+              } else {
+                ScaffoldMessenger.of(context).showSnackBar(
+                    const SnackBar(content: Text('Silmək alınmadı.')));
+              }
+            },
+            child: const Text('Bəli, Sil'),
+          ),
+        ],
+      ),
+    );
+  }
+
   void _navigateToAddDebtScreen() async {
     final result = await Navigator.push(context, MaterialPageRoute(builder: (context) => const AddDebtScreen()));
     if (result == true) {
@@ -709,25 +743,107 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
+  // Widget _buildPersonalDebtCard(UnifiedDebtItem item) {
+  //   final debt = item.data as Debt;
+  //   final now = DateTime.now();
+  //   final int currentYear = now.year;
+  //   final int currentMonth = now.month;
+  //
+  //   Color getCardColor() {
+  //     if (debt.isFlexibleDueDate || debt.dueYear == null || debt.dueMonth == null) {
+  //       return Colors.white;
+  //     }
+  //     final bool isOverdue = debt.dueYear! < currentYear ||
+  //         (debt.dueYear! == currentYear && debt.dueMonth! < currentMonth);
+  //     if (isOverdue) {
+  //       return Colors.red.shade100;
+  //     }
+  //     final bool isDueThisMonth = debt.dueYear! == currentYear && debt.dueMonth! == currentMonth;
+  //     if (isDueThisMonth) {
+  //       return Colors.amber.shade100;
+  //     }
+  //     return Colors.white;
+  //   }
+  //
+  //   return Padding(
+  //     padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
+  //     child: Card(
+  //       color: getCardColor(),
+  //       elevation: 4,
+  //       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+  //       child: InkWell(
+  //         borderRadius: BorderRadius.circular(12),
+  //         onTap: () => _navigateToDetailsScreen(item),
+  //         child: Padding(
+  //           padding: const EdgeInsets.all(16.0),
+  //           child: Row(
+  //             children: [
+  //
+  //             Container(
+  //             width: 84,
+  //             height: 50,
+  //             padding: const EdgeInsets.symmetric(horizontal: 4),
+  //             decoration: BoxDecoration(
+  //                 color: const Color(0xFFAB47BC),
+  //                 borderRadius: BorderRadius.circular(10)),
+  //             child: Center(
+  //               child: FittedBox(
+  //                 fit: BoxFit.scaleDown,
+  //                 child: Text(_formatMoney(debt.debtAmount),
+  //                     style: const TextStyle(
+  //                         color: Colors.white,
+  //                         fontWeight: FontWeight.bold,
+  //                         fontSize: 16)),
+  //               ),
+  //             ),
+  //           ),
+  //
+  //
+  //               const SizedBox(width: 16),
+  //               Expanded(
+  //                 child: Column(
+  //                   crossAxisAlignment: CrossAxisAlignment.start,
+  //                   children: [
+  //                     Text(debt.debtorName,
+  //                         style: const TextStyle(
+  //                             fontWeight: FontWeight.bold,
+  //                             fontSize: 18,
+  //                             color: Color(0xFF333333))),
+  //                     const SizedBox(height: 4),
+  //                     Text(debt.description ?? 'Növü təyin edilməyib',
+  //                         style: const TextStyle(
+  //                             color: Colors.black54, fontSize: 14)),
+  //                   ],
+  //                 ),
+  //               ),
+  //               const Padding(
+  //                   padding: EdgeInsets.only(left: 8.0),
+  //                   child: Icon(Icons.person_outline, color: Colors.grey)),
+  //             ],
+  //           ),
+  //         ),
+  //       ),
+  //     ),
+  //   );
+  // }
+
   Widget _buildPersonalDebtCard(UnifiedDebtItem item) {
     final debt = item.data as Debt;
+    final bool paid = debt.isPaid;
     final now = DateTime.now();
     final int currentYear = now.year;
     final int currentMonth = now.month;
 
     Color getCardColor() {
+      if (paid) return Colors.grey.shade200;
       if (debt.isFlexibleDueDate || debt.dueYear == null || debt.dueMonth == null) {
         return Colors.white;
       }
       final bool isOverdue = debt.dueYear! < currentYear ||
           (debt.dueYear! == currentYear && debt.dueMonth! < currentMonth);
-      if (isOverdue) {
-        return Colors.red.shade100;
-      }
+      if (isOverdue) return Colors.red.shade100;
       final bool isDueThisMonth = debt.dueYear! == currentYear && debt.dueMonth! == currentMonth;
-      if (isDueThisMonth) {
-        return Colors.amber.shade100;
-      }
+      if (isDueThisMonth) return Colors.amber.shade100;
       return Colors.white;
     }
 
@@ -744,45 +860,55 @@ class _HomeScreenState extends State<HomeScreen> {
             padding: const EdgeInsets.all(16.0),
             child: Row(
               children: [
-
-              Container(
-              width: 84,
-              height: 50,
-              padding: const EdgeInsets.symmetric(horizontal: 4),
-              decoration: BoxDecoration(
-                  color: const Color(0xFFAB47BC),
-                  borderRadius: BorderRadius.circular(10)),
-              child: Center(
-                child: FittedBox(
-                  fit: BoxFit.scaleDown,
-                  child: Text(_formatMoney(debt.debtAmount),
-                      style: const TextStyle(
-                          color: Colors.white,
-                          fontWeight: FontWeight.bold,
-                          fontSize: 16)),
+                Container(
+                  width: 84,
+                  height: 50,
+                  padding: const EdgeInsets.symmetric(horizontal: 4),
+                  decoration: BoxDecoration(
+                      color: paid ? Colors.grey.shade500 : const Color(0xFFAB47BC),
+                      borderRadius: BorderRadius.circular(10)),
+                  child: Center(
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Text(paid ? '0.00₼' : _formatMoney(debt.debtAmount),
+                          style: const TextStyle(
+                              color: Colors.white,
+                              fontWeight: FontWeight.bold,
+                              fontSize: 16)),
+                    ),
+                  ),
                 ),
-              ),
-            ),
-
-
                 const SizedBox(width: 16),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(debt.debtorName,
-                          style: const TextStyle(
+                          style: TextStyle(
                               fontWeight: FontWeight.bold,
                               fontSize: 18,
-                              color: Color(0xFF333333))),
+                              color: paid ? Colors.black54 : const Color(0xFF333333))),
                       const SizedBox(height: 4),
                       Text(debt.description ?? 'Növü təyin edilməyib',
-                          style: const TextStyle(
-                              color: Colors.black54, fontSize: 14)),
+                          style: const TextStyle(color: Colors.black54, fontSize: 14)),
+                      if (paid) ...[
+                        const SizedBox(height: 2),
+                        Text('Tam ödənilib · ${_formatPaidDate(debt.paidAt)}',
+                            style: const TextStyle(
+                                color: Colors.black54,
+                                fontSize: 13,
+                                fontWeight: FontWeight.w600)),
+                      ],
                     ],
                   ),
                 ),
-                const Padding(
+                paid
+                    ? IconButton(
+                  icon: Icon(Icons.delete_outline, color: Colors.red.shade400),
+                  tooltip: 'Sil',
+                  onPressed: () => _confirmDeletePaidDebt(debt),
+                )
+                    : const Padding(
                     padding: EdgeInsets.only(left: 8.0),
                     child: Icon(Icons.person_outline, color: Colors.grey)),
               ],
@@ -792,6 +918,9 @@ class _HomeScreenState extends State<HomeScreen> {
       ),
     );
   }
+
+
+
 
 Widget _buildRecurringDebtCard(UnifiedDebtItem item) {
   final debt = item.data as RecurringDebt;

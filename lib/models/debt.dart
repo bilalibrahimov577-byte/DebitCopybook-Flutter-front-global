@@ -22,6 +22,11 @@ class Debt {
 
   final String? notes;
 
+  final String status;
+  final String? paidAt;
+
+  bool get isPaid => status == 'PAID';
+
 // Konstruktor: Yeni bir Debt obyekti yaradarkən bu məlumatları tələb edir
 
   Debt({
@@ -34,6 +39,8 @@ class Debt {
     this.dueMonth,
     required this.isFlexibleDueDate,
     this.notes,
+    this.status = 'SIMPLE',
+    this.paidAt,
   });
 
 // Bu, bizim "tərcüməçi" funksiyamızdır.
@@ -63,6 +70,8 @@ class Debt {
      // isFlexibleDueDate: json['isFlexibleDueDate'],
       isFlexibleDueDate: json['isFlexibleDueDate'] ?? false,
       notes: json['notes'],
+      status: json['status'] ?? 'SIMPLE',
+      paidAt: json['paidAt'],
     );
   }
 }
