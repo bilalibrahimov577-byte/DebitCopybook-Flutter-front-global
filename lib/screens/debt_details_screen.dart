@@ -96,7 +96,7 @@ class _DebtDetailsScreenState extends State<DebtDetailsScreen> {
             title: Text(isPersonal
                 ? (isPayment
                 ? 'Ödəniş Et'
-                : ((_currentItem.data as Debt).isPaid ? 'Yenidən Borc Ver' : 'Məbləği Artır'))
+                : ((_currentItem.data as Debt).isPaid ? 'Yenidən Borc ' : 'Məbləği Artır'))
                 : (isPayment
                 ? 'Ödəniş Təklif Et'
                 : 'Məbləği Artırmaq üçün Təklif')),
@@ -761,7 +761,7 @@ class _DebtDetailsScreenState extends State<DebtDetailsScreen> {
                 ? null
                 : () => _showAmountDialog(isPayment: false, isPersonal: true),
             icon: const Icon(Icons.replay),
-            label: const Text('Yenidən borc ver'),
+            label: const Text('Yenidən borc '),
             style: ElevatedButton.styleFrom(
                 foregroundColor: Colors.white,
                 backgroundColor: Colors.orange,
