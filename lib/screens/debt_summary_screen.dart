@@ -472,12 +472,6 @@ class _DebtSummaryScreenState extends State<DebtSummaryScreen> {
                   ],
                 ),
               ),
-              // Padding(
-              //   padding: const EdgeInsets.only(bottom: 4),
-              //   child: Text('Yaradılma tarixinə görə: $_rangeText',
-              //       style:
-              //       const TextStyle(fontSize: 12, color: Colors.black45)),
-              // ),
 
               Padding(
                 padding: const EdgeInsets.fromLTRB(16, 0, 16, 4),

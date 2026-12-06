@@ -116,11 +116,6 @@ class _AddDebtScreenState extends State<AddDebtScreen> {
     setState(() => _isSaving = true);
 
     try {
-      // if (_creationType == DebtCreationType.personal) {
-      //   await _savePersonalDebt();
-      // } else {
-      //   await _saveSharedDebt();
-      // }
 
       if (_creationType == DebtCreationType.personal) {
         await _savePersonalDebt();
@@ -397,22 +392,6 @@ class _AddDebtScreenState extends State<AddDebtScreen> {
 
 
 
-
-
-
-
-
-
-  // @override
-  // void dispose() {
-  //   _debtAmountController.dispose();
-  //   _notesController.dispose();
-  //   _debtorNameController.dispose();
-  //   _counterpartyIdController.dispose();
-  //   super.dispose();
-  // }
-
-
   @override
   void dispose() {
     _debtAmountController.dispose();
@@ -470,41 +449,6 @@ class _AddDebtScreenState extends State<AddDebtScreen> {
                   const SizedBox(height: 24),
                 ],
 
-                // "Şəxsin adı" xanasını yalnız "Fərdi" borc növü seçiləndə göstəririk
-                // if (_creationType == DebtCreationType.personal) ...[
-                //   TextFormField(
-                //     controller: _debtorNameController,
-                //     decoration: _inputDecoration('Şəxsin adı'),
-                //     validator: (value) {
-                //       if (_creationType == DebtCreationType.personal && (value == null || value.isEmpty)) {
-                //         return 'Bu xana boş buraxıla bilməz';
-                //       }
-                //       return null;
-                //     },
-                //   ),
-                //   const SizedBox(height: 16),
-                // ],
-                //
-                // _buildDebtTypeDropdown(),
-                // const SizedBox(height: 16),
-                //
-                //
-                //
-                // // "Şəxsin adı" xanası Fərdi və Təkrarlanan üçün göstərilir
-                // if (_creationType != DebtCreationType.shared) ...[
-                //   TextFormField(
-                //     controller: _debtorNameController,
-                //     decoration: _inputDecoration('Şəxsin adı'),
-                //     validator: (value) {
-                //       if (_creationType != DebtCreationType.shared &&
-                //           (value == null || value.trim().isEmpty)) {
-                //         return 'Bu xana boş buraxıla bilməz';
-                //       }
-                //       return null;
-                //     },
-                //   ),
-                //   const SizedBox(height: 16),
-                // ],
 
 
                 // Qarşılıqlı borc seçiləndə Borc ID-si sahəsi görünür
